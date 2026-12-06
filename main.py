@@ -30,6 +30,10 @@ def write_entry(out_dir, text):
             f.write(text)
         final_path = os.path.join(out_dir, "entry.txt")
         os.replace(tmp_path, final_path)
+        # mkstemp makes the temp file mode 0600, and the rename keeps that
+        # mode; the grader reads the output as a different user, so the
+        # entry file must be world-readable (0644) before we exit.
+        os.chmod(final_path, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
